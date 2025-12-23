@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL Cricket Game</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(#006400,#013220);
+  color:white;
+  text-align:center;
+}
+h1{margin:10px;}
+
+#box{
+  background:#c2a14d;
+  width:320px;
+  height:220px;
+  margin:auto;
+  border-radius:12px;
+  position:relative;
+}
+
+#ball{
+  width:18px;
+  height:18px;
+  background:red;
+  border-radius:50%;
+  position:absolute;
+  top:0;
+  left:150px;
+  display:none;
+}
+
+button{
+  padding:12px 20px;
+  margin:8px;
+  font-size:16px;
+  border:none;
+  border-radius:8px;
+}
+
+.hit{background:#1e90ff;color:white;}
+.power{background:gold;color:black;}
+
+#info{margin:10px;font-size:16px;}
+#msg{min-height:40px;margin-top:10px;}
+</style>
+</head>
+
+<body>
+
+<h1>🏏 IPL Cricket League</h1>
+
+<div id="info">
+Score: <span id="score">0</span> |
+Wickets: <span id="wickets">3</span> |
+Balls: <span id="balls">0</span>/30 <br>
+Target: <span id="target">40</span>
+</div>
+
+<div id="box">
+  <div id="ball"></div>
+</div>
+
+<button class="hit" onclick="hit(false)">HIT</button>
+<button class="power" onclick="hit(true)">POWER</button>
+
+<div id="msg"></div>
+
+<script>
+const team = [
+  "Virat Kohli",
+  "Faf du Plessis",
+  "Rajat Patidar"
+];
+
+let batsmanIndex = 0;
+let batsman = team[batsmanIndex];
+
+let score = 0;
+let wickets = 3;
+let balls = 0;
+let target = 40;
+
+let y = 0;
+let speed = 6;
+let play = false;
+let interval;
+
+function bowl(){
+  if(balls>=30 || wickets<=0) return;
+  y = 0;
+  speed = Math.floor(Math.random()*3)+5;
+  play = true;
+  const ball = document.getElementById("ball");
+  ball.style.display="block";
+  interval = setInterval(()=>{
+    y += speed;
+    ball.style.top = y+"px";
+    if(y>180) miss();
+  },40);
+}
+
+function hit(power){
+  if(!play) return;
+  clearInterval(interval);
+  play=false;
+  balls++;
+
+  let timing = Math.abs(y-130);
+  let run = 0;
+
+  if(timing<15) run = power?6:4;
+  else if(timing<30) run = power?4:2;
+  else if(timing<45) run = 1;
+  else return out();
+
+  score += run;
+  message(batsman+" scored "+run+" runs");
+  update();
+  check();
+}
+
+function miss(){
+  clearInterval(interval);
+  play=false;
+  balls++;
+  message("Dot Ball");
+  update();
+  check();
+}
+
+function out(){
+  wickets--;
+  message(batsman+" is OUT!");
+  batsmanIndex++;
+  if(batsmanIndex<team.length){
+    batsman = team[batsmanIndex];
+    message("New batsman: "+batsman);
+  }
+  update();
+  check();
+}
+
+function update(){
+  document.getElementById("score").innerText=score;
+  document.getElementById("wickets").innerText=wickets;
+  document.getElementById("balls").innerText=balls;
+  document.getElementById("ball").style.display="none";
+}
+
+function check(){
+  if(score>=target){
+    message("🎉 YOU WON!");
+    return;
+  }
+  if(balls>=30 || wickets<=0){
+    message("❌ YOU LOST!");
+    return;
+  }
+  setTimeout(bowl,600);
+}
+
+function message(t){
+  document.getElementById("msg").innerText=t;
+}
+
+bowl();
+</script>
+
+</body>
+</html>
